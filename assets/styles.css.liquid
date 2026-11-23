@@ -1099,6 +1099,311 @@ img.lazyload:not([src]) {
 }
 
 /* ==========================================================================
+   Black Friday '26 launch — snippets/sale-launch.liquid adds .sale-live to
+   <html> at launch. !important so it wins over the elements' own display.
+   ========================================================================== */
+
+html.sale-live .sale-soon-only,
+html:not(.sale-live) .sale-live-only {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Desktop header — snippets/menu.liquid + snippets/menu-panel.liquid
+   Wonder "Nav bar": 75px white bar, menu toggle | centred logo | currency,
+   search, cart. The toggle slides the "Menu Panel" in from the left, below
+   the bar. Lookbooks opens its own column beside the panel.
+   ========================================================================== */
+
+:root {
+  --desktop-nav-height: 75px;
+}
+
+.desktop-nav {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  /* Equal 1fr side columns keep the logo at true centre whatever the width
+     of the right-hand group. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--desktop-nav-height);
+  padding: 0 25px;
+  box-sizing: border-box;
+  /* Transparent at the top of the page; white fades in once the page
+     scrolls (.is-scrolled) or the menu is open, so the panel reads as one
+     sheet with the bar. Classes set by snippets/menu-panel.liquid. */
+  background-color: rgba(255, 255, 255, 0);
+  transition: background-color 0.3s ease-in-out;
+  color: #000;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.desktop-nav.is-scrolled,
+.desktop-nav.is-menu-open {
+  background-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-nav {
+    transition: none;
+  }
+}
+
+.desktop-nav__start {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+
+/* Same chip-padding trick as #eyebrow-search: the 4px of extra hit area
+   around the "Menu" label or the X adds nothing to the layout. */
+.desktop-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  margin: -4px;
+  background: none;
+  border: 0;
+  color: #2b2b2b;
+  font-family: inherit;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.desktop-nav__toggle-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #000;
+}
+
+.desktop-nav__toggle .desktop-nav__icon-close,
+.desktop-nav.is-menu-open .desktop-nav__toggle-label {
+  display: none;
+}
+
+.desktop-nav.is-menu-open .desktop-nav__toggle .desktop-nav__icon-close {
+  display: block;
+}
+
+.desktop-nav__logo {
+  display: block;
+  flex-shrink: 0;
+  width: 100px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+  color: #000;
+  transition: border-color .3s ease-in-out;
+}
+
+.desktop-nav__logo:hover {
+  border-bottom-color: #000;
+  color: #000;
+}
+
+.desktop-nav__logotype {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+}
+
+.site-menu {
+  position: fixed;
+  top: var(--desktop-nav-bottom, var(--desktop-nav-height));
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+  width: 465px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #000;
+  text-align: left;
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+  /* Clips the main list and the Lookbooks view while they slide past
+     each other. */
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-100%);
+  transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out;
+}
+
+/* Visibility flips instantly on the way in so open() can focus the panel. */
+.site-menu.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition: transform 0.28s ease-in-out, visibility 0s;
+}
+
+.site-menu[hidden] {
+  display: none;
+}
+
+/* Scrolls on short screens. */
+.site-menu__list {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 20px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* The main list and the Lookbooks view share the panel. Opening Lookbooks
+   pushes the main list out to the left as the view slides in from the
+   right; the back row reverses it. Each view is hidden once it's off screen
+   so its links drop out of the tab order. */
+.site-menu__view {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #fff;
+  transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out;
+}
+
+.site-menu__view--sub {
+  /* Wonder "Lookbooks": the back row sits at the very top of the panel. */
+  padding-top: 0;
+  visibility: hidden;
+  transform: translateX(100%);
+}
+
+/* Main list: back instantly on the way in, hidden only once it has slid out. */
+.site-menu__view--main {
+  transition: transform 0.28s ease-in-out, visibility 0s;
+}
+
+.site-menu.is-sub-open .site-menu__view--main {
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.28s ease-in-out, visibility 0.28s ease-in-out;
+}
+
+/* Visible straight away on the way in, so showSub() can focus the back row. */
+.site-menu.is-sub-open .site-menu__view--sub.is-active {
+  visibility: visible;
+  transform: translateX(0);
+  transition: transform 0.28s ease-in-out, visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .site-menu.is-open,
+  .site-menu__view,
+  .site-menu.is-sub-open .site-menu__view--main,
+  .site-menu.is-sub-open .site-menu__view--sub.is-active {
+    transition-duration: 0s;
+  }
+}
+
+.site-menu__list::-webkit-scrollbar {
+  display: none;
+}
+
+.site-menu__link,
+.site-menu__link:visited {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+  color: #000;
+  text-decoration: none;
+}
+
+/* The Lookbooks row and the back row are buttons; reset them to match the
+   link rows. */
+button.site-menu__link {
+  width: 100%;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.site-menu__back {
+  justify-content: flex-start;
+}
+
+.site-menu__link:hover,
+.site-menu__link:focus-visible {
+  background: rgba(245, 245, 245, 0.4);
+  color: #000;
+}
+
+.site-menu__link:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: -1px;
+}
+
+.site-menu__chevron {
+  display: block;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #2b2b2b;
+}
+
+/* Page content now starts below the bar instead of under a transparent
+   overlay, so anything a template positions absolutely against the page
+   (e.g. .collection-title) moves down with it rather than under the bar. */
+@media (min-width: 901px) {
+  #content {
+    position: relative;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --desktop-nav-height: 0px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  /* Wonder "Mobile Menu - Open State": full width, under the mobile header.
+     --mobile-nav-top is kept current by snippets/menu.liquid. */
+  .site-menu {
+    top: var(--mobile-nav-top, 49px);
+    width: 100%;
+  }
+
+  /* The X the hamburger turns into is drawn at 70% (Wonder "Menu Button Open"). */
+  .header-mobile .hamburger.is-active {
+    opacity: 0.7;
+  }
+}
+
+/* ==========================================================================
    Cart dropdown (mini-cart) — snippets/cart-dropdown.liquid
    Full-height panel that slides out from the right edge. Flat white surface,
    no radius, no shadow. Sits above the promo banner (1001), the sticky mobile
@@ -1749,10 +2054,6 @@ img.lazyload:not([src]) {
     display: flex;
     align-items: center;
     gap: 30px;
-  }
-
-  .header-mobile > .mobile-menu {
-    grid-column: auto;
   }
 
   .mobile-search,
@@ -3427,18 +3728,19 @@ h4.address_title {
 
 
 
+/* Right-hand group of the desktop header bar (.desktop-nav). */
 .right-nav {
-  position: absolute;
-  top: 0px;
-  right: 40px;
+  position: relative;
   z-index: 1;
+  justify-self: end;
+  justify-content: flex-end;
   line-height: 16px;
   font-size: 11px;
   display: flex;
   align-items: center;
   gap: 30px;
   white-space: nowrap;
-  padding-top: 40px;
+  padding: 10px;
 }
 
 .right-nav-country,
@@ -3460,8 +3762,8 @@ h4.address_title {
   appearance: none;
   display: flex;
   align-items: center;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   cursor: pointer;
   margin: 0;
   padding: 0;
@@ -8605,83 +8907,6 @@ p.tradeshow-content {
   transition: all .3s ease-in-out;
 }
 
-.header-mobile > .mobile-menu {
-  position: fixed;
-  top: var(--mobile-nav-top, 49px);
-  left: 0;
-  right: 0;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  transform: translateX(-100%);
-  visibility: hidden;
-  pointer-events: none;
-  max-height: calc(100svh - var(--mobile-nav-top, 49px));
-  padding: 15px;
-  background: #fff;
-  z-index: 2;
-  -webkit-transition: transform .5s ease-in-out, visibility 0s linear .5s;
-  transition: transform .5s ease-in-out, visibility 0s linear .5s;
-}
-
-.header-mobile > .mobile-menu.mobile-menu-view {
-  left: 0;
-  transform: translateX(0);
-  visibility: visible;
-  pointer-events: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-transition: transform .5s ease-in-out, visibility 0s;
-  transition: transform .5s ease-in-out, visibility 0s;
-}
-
-/* Paper Nav Dropdown link stack */
-.mobile-nav-dropdown {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 20px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, "Lucida Grande", sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.mobile-nav-section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  width: 100%;
-}
-
-.mobile-nav-parent,
-.mobile-nav-child {
-  display: block;
-  width: fit-content;
-  color: #000;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: 0;
-  text-decoration: none;
-}
-
-.mobile-nav-children {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  width: 100%;
-}
-
-.mobile-nav-parent:hover,
-.mobile-nav-child:hover {
-  color: #666;
-}
-
 .japan-padding {
   padding: 110px;
 }
@@ -9217,13 +9442,15 @@ p.tradeshow-content {
     transition: all .3s ease-in-out;
 }
 
+/* Sits exactly where .desktop-nav__logo draws the logo, so the page reveal
+   doesn't make it jump. */
 .adsum-logotype-loading {
 	position: fixed;
-	top: 40px;
-	left: 40px;
+	top: 26px;
+	left: calc(50% - 45px);
 	z-index: 1001;
 	color: #000;
-	width: 80px;
+	width: 90px;
 }
 
 @media (max-width: 900px) {
@@ -9854,40 +10081,6 @@ h2.preview-title {
 	padding-top:97px
 }
    
-   
-.mobile-menu {
-	position: fixed;
-	background: #fff;
-	z-index: 2;
-	top: var(--mobile-nav-top, 49px);
-	left: 0;
-	right: 0;
-	width: 100%;
-	max-width: 100%;
-	box-sizing: border-box;
-	overflow: hidden;
-	transform: translateX(-100%);
-	visibility: hidden;
-	pointer-events: none;
-	padding-top: 15px;
-	padding-right: 15px;
-	padding-bottom: 15px;
-	padding-left: 15px;
-	-webkit-transition: transform .5s ease-in-out, visibility 0s linear .5s;
-	transition: transform .5s ease-in-out, visibility 0s linear .5s;
-}
-	
-.mobile-menu.mobile-menu-view,
-.mobile-menu-view {
-	left: 0;
-	transform: translateX(0);
-	visibility: visible;
-	pointer-events: auto;
-	overflow-x: hidden;
-	overflow-y: auto;
-	-webkit-transition: transform .5s ease-in-out, visibility 0s;
-	transition: transform .5s ease-in-out, visibility 0s;
-}
    
 .header-mobile {
 	display: none;

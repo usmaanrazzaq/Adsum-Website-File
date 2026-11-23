@@ -14,3 +14,8 @@
 **/*~
 *.swp
 **/*.swp
+
+# macOS `sed -i` does the same with ".!<pid>!<name>" beside the file; Shopify
+# rejects the "!" as an illegal character.
+.!*
+**/.!*

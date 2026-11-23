@@ -1,0 +1,272 @@
+{%- comment -%}
+  Site menu panel, shared by desktop and mobile (Wonder "Menu Panel" /
+  "Menu Panel - Hover" / "Menu Panel - Lookbooks" / "Lookbooks", and
+  "Mobile Menu - Open State" / "Mobile - Lookbooks Panel"). Opened by the
+  desktop "Menu" toggle or the mobile hamburger in snippets/menu.liquid;
+  slides in from the left below whichever header is showing, full width on
+  mobile. The script also fades the desktop bar's background in on scroll.
+
+  Every menu link and its children sit in one flat list, except
+  Lookbooks: its row opens a second view inside the same panel that slides
+  in over the main list, with a back row at the top that slides it out again.
+{%- endcomment -%}
+
+<div id="site-menu" class="site-menu" tabindex="-1" hidden>
+  {%- comment -%}
+    Two copies of the list: the Main Menu, and from the Black Friday launch
+    the "BFCM 2026 Main Menu" (Online Store > Navigation). Both are always
+    rendered and .sale-soon-only / .sale-live-only pick one
+    (snippets/sale-launch.liquid). Without a BFCM menu, the Main Menu shows
+    throughout.
+  {%- endcomment -%}
+  {%- assign sale_menu = linklists['bfcm-2026-main-menu'] -%}
+  {%- assign menu_handles = 'main-menu' -%}
+  {%- if sale_menu.links.size > 0 -%}
+    {%- assign menu_handles = 'main-menu,bfcm-2026-main-menu' -%}
+  {%- endif -%}
+  {%- assign menu_handles = menu_handles | split: ',' -%}
+  {%- assign site_submenus = '' -%}
+  {%- for menu_handle in menu_handles -%}
+    {%- assign menu_index = forloop.index -%}
+    {%- assign menu_state_class = '' -%}
+    {%- if menu_handles.size > 1 -%}
+      {%- if forloop.first -%}
+        {%- assign menu_state_class = ' sale-soon-only' -%}
+      {%- else -%}
+        {%- assign menu_state_class = ' sale-live-only' -%}
+      {%- endif -%}
+    {%- endif -%}
+    <nav class="site-menu__list site-menu__view site-menu__view--main{{ menu_state_class }}" aria-label="Main menu">
+      {%- for link in linklists[menu_handle].links -%}
+        {%- assign link_handle = link.title | downcase | strip -%}
+        {%- if link_handle == 'lookbooks' and link.links.size > 0 -%}
+          {%- assign submenu_id = 'site-menu-sub-' | append: menu_index | append: '-' | append: forloop.index -%}
+          <button type="button" class="site-menu__link" data-site-menu-open="{{ submenu_id }}" aria-expanded="false" aria-controls="{{ submenu_id }}">
+            <span>{{ link.title }}</span>
+            <svg class="site-menu__chevron" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10 6L16 12L10 18" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          {%- capture site_submenu -%}
+            <nav id="{{ submenu_id }}" class="site-menu__list site-menu__view site-menu__view--sub" aria-label="{{ link.title | escape }}">
+              <button type="button" class="site-menu__link site-menu__back" data-site-menu-back aria-label="Back to menu">
+                <svg class="site-menu__chevron" width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M14 18L8 12L14 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              {%- for child_link in link.links -%}
+                <a href="{{ child_link.url }}" class="site-menu__link">{{ child_link.title }}</a>
+              {%- endfor -%}
+            </nav>
+          {%- endcapture -%}
+          {%- assign site_submenus = site_submenus | append: site_submenu -%}
+        {%- else -%}
+          <a href="{{ link.url }}" class="site-menu__link">{{ link.title }}</a>
+          {%- for child_link in link.links -%}
+            <a href="{{ child_link.url }}" class="site-menu__link">{{ child_link.title }}</a>
+            {%- for grandchild_link in child_link.links -%}
+              <a href="{{ grandchild_link.url }}" class="site-menu__link">{{ grandchild_link.title }}</a>
+            {%- endfor -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+  {%- endfor -%}
+  {{ site_submenus }}
+</div>
+
+<script>
+(function() {
+  var panel = document.getElementById('site-menu');
+  var bar = document.querySelector('.desktop-nav');
+  var toggleBtn = bar && bar.querySelector('.desktop-nav__toggle');
+  var mobileHeader = document.querySelector('.header-mobile');
+  var mobileToggle = mobileHeader && mobileHeader.querySelector('.toggle');
+  var mobileQuery = window.matchMedia('(max-width: 900px)');
+  if (!panel || !bar || !toggleBtn) return;
+
+  var TRANSITION_MS = 280;
+  var isOpen = false;
+  var closeTimer = null;
+
+  function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  // The bar is sticky, so its bottom edge moves while a promo banner above it
+  // scrolls away. The panel starts wherever the bar currently ends.
+  function pinPanel() {
+    var bottom = Math.max(0, Math.round(bar.getBoundingClientRect().bottom));
+    document.documentElement.style.setProperty('--desktop-nav-bottom', bottom + 'px');
+  }
+
+  // Both toggles mirror the open state; only one is on screen at a time.
+  function syncToggles() {
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    bar.classList.toggle('is-menu-open', isOpen);
+    if (mobileToggle) {
+      mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      // .is-active turns the hamburger into an X; .cool gives the mobile
+      // header its white background while the panel is open.
+      mobileToggle.classList.toggle('is-active', isOpen);
+      mobileHeader.classList.toggle('cool', isOpen);
+    }
+  }
+
+  function visibleToggle() {
+    return mobileQuery.matches && mobileToggle ? mobileToggle : toggleBtn;
+  }
+
+  /* ---------- Lookbooks view ---------- */
+
+  var activeSub = null;
+  var activeOpener = null;
+
+  function showSub(opener) {
+    var sub = document.getElementById(opener.getAttribute('data-site-menu-open'));
+    if (!sub) return;
+    activeSub = sub;
+    activeOpener = opener;
+    sub.scrollTop = 0;
+    sub.classList.add('is-active');
+    panel.classList.add('is-sub-open');
+    opener.setAttribute('aria-expanded', 'true');
+    // preventScroll: the panel clips its views, and a plain focus() would
+    // scroll it sideways to reveal a view that's still sliding in.
+    sub.querySelector('[data-site-menu-back]').focus({ preventScroll: true });
+  }
+
+  function showMain(restoreFocus) {
+    if (!activeSub) return;
+    activeSub.classList.remove('is-active');
+    panel.classList.remove('is-sub-open');
+    activeOpener.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) activeOpener.focus({ preventScroll: true });
+    activeSub = null;
+    activeOpener = null;
+  }
+
+  // At the Black Friday launch the main list is swapped for the sale menu, so
+  // a Lookbooks view opened from the old list goes too.
+  document.addEventListener('sale:live', function() { showMain(false); });
+
+  panel.addEventListener('click', function(e) {
+    var opener = e.target.closest && e.target.closest('[data-site-menu-open]');
+    if (opener) {
+      e.preventDefault();
+      showSub(opener);
+      return;
+    }
+    if (e.target.closest && e.target.closest('[data-site-menu-back]')) {
+      e.preventDefault();
+      showMain(true);
+    }
+  });
+
+  /* ---------- open / close ---------- */
+
+  function finishClose() {
+    closeTimer = null;
+    if (isOpen) return;
+    panel.hidden = true;
+    // Next time the menu opens on the main list.
+    showMain(false);
+  }
+
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+
+    if (window.AdsumCart && window.AdsumCart.isOpen && window.AdsumCart.isOpen()) {
+      window.AdsumCart.close();
+    }
+    if (window.AdsumSearch && window.AdsumSearch.isOpen && window.AdsumSearch.isOpen()) {
+      window.AdsumSearch.close();
+    }
+
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+
+    showMain(false);
+    pinPanel();
+    panel.hidden = false;
+    // Reflow so the closed styles paint first, otherwise the slide is skipped.
+    void panel.offsetWidth;
+    panel.classList.add('is-open');
+    syncToggles();
+    panel.focus({ preventScroll: true });
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    panel.classList.remove('is-open');
+    syncToggles();
+
+    if (prefersReducedMotion()) {
+      finishClose();
+      return;
+    }
+    if (closeTimer) window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(finishClose, TRANSITION_MS);
+  }
+
+  function toggle() {
+    if (isOpen) close();
+    else open();
+  }
+
+  // Recorded in the capture phase so the click that opens the panel isn't
+  // also treated as an outside click by the handler below.
+  var wasOpenOnClick = false;
+  document.addEventListener('click', function() { wasOpenOnClick = isOpen; }, true);
+
+  document.addEventListener('click', function(e) {
+    if (e.target.closest && e.target.closest('.desktop-nav__toggle, .header-mobile .toggle')) {
+      e.preventDefault();
+      toggle();
+      return;
+    }
+    if (wasOpenOnClick && isOpen && !panel.contains(e.target)) close();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' && e.keyCode !== 27) return;
+    if (!isOpen) return;
+    close();
+    visibleToggle().focus();
+  });
+
+  /* ---------- bar background ---------- */
+
+  // The bar is see-through over the top of the page and turns white as soon
+  // as anything scrolls underneath it.
+  function updateBarBackground() {
+    bar.classList.toggle('is-scrolled', window.pageYOffset > 0);
+  }
+
+  updateBarBackground();
+
+  window.addEventListener('scroll', function() {
+    updateBarBackground();
+    if (isOpen) pinPanel();
+  }, { passive: true });
+  window.addEventListener('resize', function() {
+    if (isOpen) pinPanel();
+  });
+
+  // The panel hangs off a different header on each side of 900px, so
+  // crossing it closes the menu rather than leaving it misplaced.
+  if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', close);
+  else if (mobileQuery.addListener) mobileQuery.addListener(close);
+
+  window.AdsumMenu = {
+    open: open,
+    close: close,
+    toggle: toggle,
+    isOpen: function() { return isOpen; }
+  };
+})();
+</script>

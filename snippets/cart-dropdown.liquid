@@ -516,6 +516,9 @@
     if (window.AdsumSearch && window.AdsumSearch.isOpen && window.AdsumSearch.isOpen()) {
       window.AdsumSearch.close();
     }
+    if (window.AdsumMenu && window.AdsumMenu.isOpen()) {
+      window.AdsumMenu.close();
+    }
 
     if (closeTimer) {
       window.clearTimeout(closeTimer);
