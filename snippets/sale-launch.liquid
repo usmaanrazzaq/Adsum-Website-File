@@ -1,0 +1,102 @@
+{%- comment -%}
+  Black Friday '26 launch switch. Rendered at the very top of <head> in the
+  layouts, so the right state is set before anything paints.
+
+  At LAUNCH it adds .sale-live to <html> (and fires a "sale:live" event) on
+  every open page, without a reload. Markup opts in with two classes:
+    .sale-soon-only  shown until launch
+    .sale-live-only  shown from launch
+  The homepage hero and the menu panel (snippets/menu-panel.liquid) use them.
+  There is no end time: the sale page comes down when a new theme is pushed.
+
+  Decided in the browser rather than in Liquid because Shopify caches pages,
+  so a server-side time check could keep serving the pre-launch page after
+  11am. A visitor's clock can be wrong, so it's checked once against
+  Shopify's own clock (the Date header) around launch.
+
+  Preview on the live site before launch (per browser tab):
+    ?sale_preview=live   launched state
+    ?sale_preview=30     launches 30 seconds from now (any number of seconds)
+    ?sale_preview=off    back to the real launch time
+{%- endcomment -%}
+<script>
+(function() {
+  // Wed Nov 25, 2026, 11:00am New York time (EST, UTC-5).
+  var LAUNCH = Date.parse('2026-11-25T11:00:00-05:00');
+
+  var root = document.documentElement;
+  var offset = 0; // Shopify's clock minus this device's clock, in ms
+  var live = false;
+  var timer = null;
+
+  try {
+    var preview = new URLSearchParams(window.location.search).get('sale_preview');
+    if (preview === 'off') {
+      sessionStorage.removeItem('adsumSalePreview');
+    } else if (preview === 'live') {
+      sessionStorage.setItem('adsumSalePreview', '0');
+    } else if (preview && !isNaN(preview)) {
+      sessionStorage.setItem('adsumSalePreview', String(Date.now() + preview * 1000));
+    }
+    var stored = sessionStorage.getItem('adsumSalePreview');
+    if (stored !== null) LAUNCH = Number(stored);
+  } catch (e) {}
+
+  function now() {
+    return Date.now() + offset;
+  }
+
+  function update() {
+    var isLive = now() >= LAUNCH;
+    if (isLive !== live) {
+      live = isLive;
+      root.classList.toggle('sale-live', live);
+      if (live) {
+        var evt;
+        try {
+          evt = new CustomEvent('sale:live');
+        } catch (e) {
+          evt = document.createEvent('CustomEvent');
+          evt.initCustomEvent('sale:live', false, false, null);
+        }
+        document.dispatchEvent(evt);
+      }
+    }
+    window.clearTimeout(timer);
+    // Re-checked at least hourly: long timeouts drift, and a sleeping laptop
+    // can miss one altogether.
+    if (!live) timer = window.setTimeout(update, Math.min(LAUNCH - now() + 50, 3600000));
+  }
+
+  function syncClock() {
+    // Only worth a request in the days around launch.
+    if (Math.abs(Date.now() - LAUNCH) > 3 * 86400000 || !window.fetch) return;
+    var sent = Date.now();
+    fetch('/cart.js', { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
+      .then(function(res) {
+        var server = Date.parse(res.headers.get('Date'));
+        if (isNaN(server)) return;
+        var received = Date.now();
+        var diff = server + (received - sent) / 2 - received;
+        // The header is only accurate to the second.
+        if (Math.abs(diff) > 1500) {
+          offset = diff;
+          update();
+        }
+      })
+      .catch(function() {});
+  }
+
+  update();
+  syncClock();
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) update();
+  });
+
+  window.AdsumSale = {
+    launch: LAUNCH,
+    now: now,
+    isLive: function() { return live; }
+  };
+})();
+</script>

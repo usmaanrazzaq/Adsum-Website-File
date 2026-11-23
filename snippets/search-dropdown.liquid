@@ -223,6 +223,9 @@
     if (window.AdsumCart && window.AdsumCart.isOpen && window.AdsumCart.isOpen()) {
       window.AdsumCart.close();
     }
+    if (window.AdsumMenu && window.AdsumMenu.isOpen()) {
+      window.AdsumMenu.close();
+    }
 
     if (closeTimer) {
       window.clearTimeout(closeTimer);
