@@ -61,8 +61,18 @@
           {%- endcapture -%}
           {%- assign site_submenus = site_submenus | append: site_submenu -%}
         {%- else -%}
-          <a href="{{ link.url }}" class="site-menu__link">{{ link.title }}</a>
+          {%- comment -%}
+            The design has no "Social" or "Newsletter" row. Social's heading is
+            dropped but the links under it (Instagram) stay; Newsletter goes
+            entirely, since the Newsletter tab on the left edge opens the
+            sign-up card (theme layout pages; product pages go without it).
+          {%- endcomment -%}
+          {%- unless link_handle == 'social' or link_handle == 'newsletter' -%}
+            <a href="{{ link.url }}" class="site-menu__link">{{ link.title }}</a>
+          {%- endunless -%}
           {%- for child_link in link.links -%}
+            {%- assign child_handle = child_link.title | downcase | strip -%}
+            {%- if child_handle == 'newsletter' -%}{%- continue -%}{%- endif -%}
             <a href="{{ child_link.url }}" class="site-menu__link">{{ child_link.title }}</a>
             {%- for grandchild_link in child_link.links -%}
               <a href="{{ grandchild_link.url }}" class="site-menu__link">{{ grandchild_link.title }}</a>

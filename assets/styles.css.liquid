@@ -1215,6 +1215,10 @@ html:not(.sale-live) .sale-live-only {
   width: 100%;
   height: auto;
   fill: currentColor;
+  /* The letters touch the top of the viewBox and the round bottoms of d, s, u
+     and m run 0.1 past it, so the default clipping shaved a sliver off the
+     top and bottom of the logo. */
+  overflow: visible;
 }
 
 .site-menu {
@@ -9451,6 +9455,8 @@ p.tradeshow-content {
 	z-index: 1001;
 	color: #000;
 	width: 90px;
+	/* Same artwork as .desktop-nav__logotype: don't clip its edges. */
+	overflow: visible;
 }
 
 @media (max-width: 900px) {
