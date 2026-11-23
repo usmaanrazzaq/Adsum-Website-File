@@ -2038,7 +2038,13 @@
    by .sale-live on <html> (snippets/sale-launch.liquid). */
 .bf26-hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* The photo is a 2:3 portrait cropped to fill its column, and the figure
+     takes its middle 76%. Half the screen keeps all of it in view (beanie to
+     shoes, as in the design) only while the column is no wider than 8/9 of
+     the hero's height, so on screens wider than 16:9 the photo column stops
+     there and the copy column takes the rest. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(50%, calc(max(100vh, 640px) * 8 / 9)));
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(50%, calc(max(100svh, 640px) * 8 / 9)));
   grid-column: 1 / -1;
   width: 100%;
   height: 100vh;
@@ -2080,6 +2086,9 @@
   line-height: 1.3;
   letter-spacing: 0;
   color: #000;
+  /* When it wraps, two even lines ("Black Friday. / Available now.") rather
+     than a lone last word. */
+  text-wrap: balance;
 }
 
 .bf26-hero__lede {
@@ -2196,9 +2205,10 @@
   object-position: center;
 }
 
-/* Below desktop the copy column is too narrow for the details row, so the
-   photo sits on top and the copy below it, as with the FW26 hero. */
-@media (max-width: 1024px) {
+/* On phones the photo sits on top and the copy below it, as with the FW26
+   hero. Tablets keep the two columns: the 2:3 photo fills its half without
+   losing the figure, where a full-width photo would crop to the jacket. */
+@media (max-width: 900px) {
   .bf26-hero {
     grid-template-columns: 1fr;
     height: auto;
@@ -2207,9 +2217,7 @@
 
   .bf26-hero__media {
     order: -1;
-    height: 75vw;
-    max-height: calc(100vh - 190px);
-    max-height: calc(100svh - 190px);
+    height: 110vw;
   }
 
   .bf26-hero__intro {
@@ -2224,19 +2232,9 @@
        the dates on a phone's first screen. */
     padding: 25px 20px 40px 45px;
   }
-}
-
-@media (max-width: 900px) {
-  .bf26-hero__media {
-    max-height: none;
-    height: 110vw;
-  }
 
   .bf26-hero__title {
     font-size: 20px;
-    /* Two even lines ("Black Friday. / Available now.") rather than a lone
-       last word. */
-    text-wrap: balance;
   }
 
   .bf26-hero__label {
