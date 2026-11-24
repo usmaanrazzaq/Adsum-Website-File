@@ -567,14 +567,17 @@ $(".fancybox")
     <h1 class="product-title2 product-pdp-heading-row__title">{{ product.title }}</h1>
     {%- comment -%}
       Black Friday '26: products in the black-friday collection show their
-      markdown (snippets/bf26-markdown.liquid) for the selected size. The
+      markdown (snippets/bf26-markdown.liquid) for the selected size, only
+      when opened from that collection (/collections/black-friday/products/...,
+      linked from its grid in snippets/gallery.liquid). From Shop All, search
+      or a plain /products/... link they show the regular price. The
       snippet's list is the collection: product.collections can't be trusted
       for this, as it sometimes leaves black-friday out of the list. Each
       size's prices go in bf26_prices for the script under the form; the
       first available size is the one checked on load.
     {%- endcomment -%}
     {%- assign bf26_any = false -%}
-    {%- if product.available -%}
+    {%- if product.available and collection.handle == 'black-friday' -%}
       {%- capture bf26_prices -%}
         {%- for bf26_variant in product.variants -%}
           {%- capture bf26_off -%}{%- render 'bf26-markdown', product: product, variant: bf26_variant -%}{%- endcapture -%}

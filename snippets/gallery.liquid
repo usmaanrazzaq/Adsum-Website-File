@@ -89,7 +89,12 @@
 <div class="collection-grid-item {{ product.tags | downcase }}{% if coming_soon %} is-coming-soon{% endif %}">
 {% endif %}
 
-  <a href="{{ product.url }}" title="{{ product.title | strip_html | escape }}">
+  {%- comment -%}
+    On the black-friday collection, link within it
+    (/collections/black-friday/products/...): templates/product.liquid only
+    shows the Black Friday markdown when reached that way.
+  {%- endcomment -%}
+  <a href="{% if collection.handle == 'black-friday' %}{{ product.url | within: collection }}{% else %}{{ product.url }}{% endif %}" title="{{ product.title | strip_html | escape }}">
 	<div style="position: relative;">
       {% if product.tags contains 'exclusive' %}
           <div class="product-exclusive">
