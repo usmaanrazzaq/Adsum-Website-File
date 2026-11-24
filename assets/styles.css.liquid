@@ -1194,11 +1194,15 @@ html:not(.sale-live) .sale-live-only {
   display: block;
 }
 
+/* Wonder "Nav bar": a 110 x 38 box (underline included) with the 110px-wide
+   logotype centred in it. */
 .desktop-nav__logo {
-  display: block;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
-  width: 100px;
-  padding: 0 5px;
+  width: 110px;
+  height: 38px;
+  padding: 0;
   box-sizing: border-box;
   border-bottom: 1px solid transparent;
   color: #000;
@@ -1212,12 +1216,17 @@ html:not(.sale-live) .sale-live-only {
 
 .desktop-nav__logotype {
   display: block;
-  width: 100%;
+  flex: none;
+  /* The artwork is 81 x 20.1 and touches every edge of it, so browsers shaved
+     the anti-aliased top and bottom of the letters off at the SVG's box. The
+     viewBox (snippets/menu.liquid) adds 1 unit of room on every side; growing
+     the SVG by 2/81 of its width and pulling it back by 1/81 on each side
+     keeps the letters exactly the old size and position. Percentage margins
+     are all relative to the width, so this holds at any logo width. */
+  width: calc(100% * 83 / 81);
+  margin: calc(-100% / 81);
   height: auto;
   fill: currentColor;
-  /* The letters touch the top of the viewBox and the round bottoms of d, s, u
-     and m run 0.1 past it, so the default clipping shaved a sliver off the
-     top and bottom of the logo. */
   overflow: visible;
 }
 
@@ -9449,24 +9458,26 @@ p.tradeshow-content {
 /* Sits exactly where .desktop-nav__logo draws the logo, so the page reveal
    doesn't make it jump. */
 .adsum-logotype-loading {
+	/* Same padded viewBox as .desktop-nav__logotype (snippets/loading.liquid):
+	   the box is 83/81 of the 110px letters and starts one unit (110px / 81)
+	   up and left, so the letters land exactly where the header draws them:
+	   the 38px logo box sits centred in the 75px bar, and the letters are
+	   centred in the 37px above its 1px underline. */
+	--logo-letters: 110px;
 	position: fixed;
-	top: 26px;
-	left: calc(50% - 45px);
+	top: calc((75px - 38px) / 2 + (37px - var(--logo-letters) * 20.1 / 81) / 2 - var(--logo-letters) / 81);
+	left: calc(50% - var(--logo-letters) / 2 - var(--logo-letters) / 81);
 	z-index: 1001;
 	color: #000;
-	width: 90px;
-	/* Same artwork as .desktop-nav__logotype: don't clip its edges. */
+	width: calc(var(--logo-letters) * 83 / 81);
 	overflow: visible;
 }
 
 @media (max-width: 900px) {
   .adsum-logotype-loading {
-	position: fixed;
-	top: 10px;
-	left: 20px;
-	z-index: 1001;
-	color: #000;
-	width: 80px;
+	--logo-letters: 80px;
+	top: calc(10px - var(--logo-letters) / 81);
+	left: calc(20px - var(--logo-letters) / 81);
   }
 }
 
