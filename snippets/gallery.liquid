@@ -124,11 +124,27 @@
 			<div class="gallery-product-title">
 				{{ product.title }}
 			</div>
+			{%- comment -%}
+				Black Friday '26: the markdown from snippets/bf26-markdown.liquid,
+				on the black-friday collection only (the early-access link).
+			{%- endcomment -%}
+			{%- assign bf26_off = '' -%}
+			{%- if collection.handle == 'black-friday' -%}
+				{%- capture bf26_off -%}{%- render 'bf26-markdown', product: product -%}{%- endcapture -%}
+				{%- assign bf26_off = bf26_off | strip -%}
+			{%- endif -%}
 			<div class="gallery-product-price">
+				{% if bf26_off != '' %}
+					{%- assign bf26_keep = 100 | minus: bf26_off -%}
+					{%- assign bf26_price = product.price | times: bf26_keep | divided_by: 100 -%}
+					<del class="sale-price">{{ product.price | money }}</del>
+					{% render 'bf26-money', cents: bf26_price %}
+				{% else %}
 				{% if product.compare_at_price_max > product.price %}
                 	<del class="sale-price">{{ product.compare_at_price_max | money }}</del>
                 {% endif %}
                 {{ product.price | money }}
+				{% endif %}
 			</div>
       
 		<div class="product-size">
