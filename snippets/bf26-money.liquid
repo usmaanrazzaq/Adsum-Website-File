@@ -1,0 +1,12 @@
+{%- comment -%}
+  A Black Friday '26 sale price, `cents` in cents. The shop's money format
+  drops cents, so 25% off $55 would show as $41 while checkout charges
+  $41.25: whole amounts use the shop format, the rest the same markup with
+  cents.
+{%- endcomment -%}
+{%- assign bf26_remainder = cents | modulo: 100 -%}
+{%- if bf26_remainder == 0 -%}
+  {{- cents | money -}}
+{%- else -%}
+  <span class=money>${{ cents | divided_by: 100 }}.{{ bf26_remainder | prepend: '0' | slice: -2, 2 }} USD</span>
+{%- endif -%}
