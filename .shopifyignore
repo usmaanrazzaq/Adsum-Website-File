@@ -19,3 +19,6 @@
 # rejects the "!" as an illegal character.
 .!*
 **/.!*
+
+# Preserve Shopify-admin app embed activation and merchant settings on deploy.
+config/settings_data.json
