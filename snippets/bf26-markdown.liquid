@@ -1,32 +1,3 @@
 {%- comment -%}
-  Black Friday '26 early-access markdowns, from the markdown sheet (live
-  11/24). Outputs the percent off for `product` (20 or 25), or nothing.
-  Pass `variant` to ask about one size; without it, the answer is for the
-  product as a whole.
-
-  The discount itself is a Shopify automatic discount applied at checkout;
-  this only shows it, on the /collections/black-friday grid
-  (snippets/gallery.liquid) and on those products' pages
-  (templates/product.liquid). Keep the two in step: a product added to or
-  dropped from the automatic discount needs the same change here.
-
-  Usage:
-    {%- capture off -%}{%- render 'bf26-markdown', product: product, variant: variant -%}{%- endcapture -%}
+  BFCM 2026 has ended. No promotional markdowns are applied by the theme.
 {%- endcomment -%}
-{%- liquid
-  assign off = ''
-  case product.handle
-    when 'ribbon-hat-tobacco-fw26', 'ribbon-hat-navy-fw26', 'popover-jacket-sage-green-fw26'
-      assign off = 25
-    when 'sling-tote-lite-black-olive-fw26', 'sling-tote-lite-navy-charcoal-fw26', 'sea-dog-ls-shirt-indigo-denim-slub-fw26', 'raglan-merino-sweater-black-fw26', 'super-travel-black-fw26', 'super-travel-olive-fw26', '3-4-zip-sweater-dark-heather-grey-fw26', '3-4-zip-sweater-navy-fw26', 'yard-short-solid-drill-fw26', 'yard-short-twill-denim-fw26', 'guide-hat-light-blue-fw26', 'guide-hat-olive-fw26', 'guide-hat-khaki-fw26', 'gamp-sweat-navy', 'gamp-sweat-heather-grey', 'core-hoodie-heather-grey', 'seam-sweat-pant-black-fw26'
-      assign off = 20
-  endcase
-
-  # Size-specific exceptions go here, e.g. a size left out of the discount:
-  #   if variant and variant.sku == 'XX-XX-SM'
-  #     assign off = ''
-  #   endif
-  # None right now (Gamp Sweat - Navy S is included, confirmed with the team).
-
-  echo off
--%}

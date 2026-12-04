@@ -12,31 +12,11 @@
 {%- endcomment -%}
 
 <div id="site-menu" class="site-menu" tabindex="-1" hidden>
-  {%- comment -%}
-    Two copies of the list: the Main Menu, and from the Black Friday launch
-    the "BFCM 2026 Main Menu" (Online Store > Navigation). Both are always
-    rendered and .sale-soon-only / .sale-live-only pick one
-    (snippets/sale-launch.liquid). Without a BFCM menu, the Main Menu shows
-    throughout.
-  {%- endcomment -%}
-  {%- assign sale_menu = linklists['bfcm-2026-main-menu'] -%}
-  {%- assign menu_handles = 'main-menu' -%}
-  {%- if sale_menu.links.size > 0 -%}
-    {%- assign menu_handles = 'main-menu,bfcm-2026-main-menu' -%}
-  {%- endif -%}
-  {%- assign menu_handles = menu_handles | split: ',' -%}
+  {%- assign menu_handles = 'main-menu' | split: ',' -%}
   {%- assign site_submenus = '' -%}
   {%- for menu_handle in menu_handles -%}
     {%- assign menu_index = forloop.index -%}
-    {%- assign menu_state_class = '' -%}
-    {%- if menu_handles.size > 1 -%}
-      {%- if forloop.first -%}
-        {%- assign menu_state_class = ' sale-soon-only' -%}
-      {%- else -%}
-        {%- assign menu_state_class = ' sale-live-only' -%}
-      {%- endif -%}
-    {%- endif -%}
-    <nav class="site-menu__list site-menu__view site-menu__view--main{{ menu_state_class }}" aria-label="Main menu">
+    <nav class="site-menu__list site-menu__view site-menu__view--main" aria-label="Main menu">
       {%- for link in linklists[menu_handle].links -%}
         {%- assign link_handle = link.title | downcase | strip -%}
         {%- if link_handle == 'lookbooks' and link.links.size > 0 -%}
@@ -155,10 +135,6 @@
     activeSub = null;
     activeOpener = null;
   }
-
-  // At the Black Friday launch the main list is swapped for the sale menu, so
-  // a Lookbooks view opened from the old list goes too.
-  document.addEventListener('sale:live', function() { showMain(false); });
 
   panel.addEventListener('click', function(e) {
     var opener = e.target.closest && e.target.closest('[data-site-menu-open]');
