@@ -119,14 +119,6 @@ display: none !important;
 .blog-index-item:hover > .index-blog-body > .blog-excerpt-link {
     text-decoration: underline;
   }
-  .blog-index-item:hover .blog-image-index {
-    border: 1px solid #000;
-    -moz-transition: all .1s ease-in-out;
-    -webkit-transition: all .1s ease-in-out;
-    -o-transition: all .1s ease-in-out;
-    -ms-transition: all .1s ease-in-out;
-    transition: all .1s ease-in-out;
-  }
   .blog-index-grid {
     display: grid; 
     grid-template-columns: repeat(3, 1fr); 
@@ -174,7 +166,7 @@ display: none !important;
   grid-template-columns: repeat(3, 1fr); 
   column-gap: 16px; 
   row-gap: 20px; 
-  padding: 10px 40px 40px 240px;
+  padding: 10px 40px 40px 40px;
 }
 
 @media (max-width: 900px) {
@@ -1099,24 +1091,14 @@ img.lazyload:not([src]) {
 }
 
 /* ==========================================================================
-   Black Friday '26 launch — snippets/sale-launch.liquid adds .sale-live to
-   <html> at launch. !important so it wins over the elements' own display.
-   ========================================================================== */
-
-html.sale-live .sale-soon-only,
-html:not(.sale-live) .sale-live-only {
-  display: none !important;
-}
-
-/* ==========================================================================
    Desktop header — snippets/menu.liquid + snippets/menu-panel.liquid
-   Wonder "Nav bar": 75px white bar, menu toggle | centred logo | currency,
+   Wonder "Nav bar": 55px white bar, menu toggle | centred logo | currency,
    search, cart. The toggle slides the "Menu Panel" in from the left, below
    the bar. Lookbooks opens its own column beside the panel.
    ========================================================================== */
 
 :root {
-  --desktop-nav-height: 75px;
+  --desktop-nav-height: 55px;
 }
 
 .desktop-nav {
@@ -1241,7 +1223,7 @@ html:not(.sale-live) .sale-live-only {
   bottom: 0;
   left: 0;
   z-index: 999;
-  width: 465px;
+  width: 401px;
   max-width: 100%;
   box-sizing: border-box;
   background: #fff;
@@ -10075,7 +10057,7 @@ h2.preview-title {
 .product-page-table {
     display:grid;
     width: 100%;
-    padding: 76px 50px 50px 240px;
+    padding: 76px 40px 50px 40px;
     grid-template-columns: 65% 35%;
 }
 
@@ -11357,7 +11339,7 @@ input[type="submit"] {
 .collection-title {
   position: absolute;
   top: 40px;
-  left: 240px;
+  left: 40px;
   font-size: 22px;
   letter-spacing: .02em;
   text-transform: capitalize;

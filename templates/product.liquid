@@ -381,7 +381,7 @@ $(".fancybox")
   .product-pdp-v2 .product-exclusive--pdp { margin-top: 14px; }
 
   .product-pdp-v2 .product-pdp-breadcrumb-row {
-    padding: 76px 50px 0 240px;
+    padding: 76px 40px 0 40px;
   }
   .product-pdp-v2 .product-page-table {
     padding-top: 25px;
@@ -457,12 +457,12 @@ $(".fancybox")
       position: relative;
     }
     .product-image-viewer {
-      height: calc(100vh - 76px);
+      height: calc(100vh - var(--desktop-nav-height));
       overflow: hidden;
     }
     .product-image-viewer--fixed {
       position: fixed;
-      top: 76px;
+      top: var(--desktop-nav-height);
       z-index: 1;
     }
     .product-image-viewer--bottom {
@@ -565,54 +565,12 @@ $(".fancybox")
 <div class="product-info-column">
   <div class="product-pdp-heading-row">
     <h1 class="product-title2 product-pdp-heading-row__title">{{ product.title }}</h1>
-    {%- comment -%}
-      Black Friday '26: products in the black-friday collection show their
-      markdown (snippets/bf26-markdown.liquid) for the selected size, only
-      when opened from that collection (/collections/black-friday/products/...,
-      linked from its grid in snippets/gallery.liquid). From Shop All, search
-      or a plain /products/... link they show the regular price. The
-      snippet's list is the collection: product.collections can't be trusted
-      for this, as it sometimes leaves black-friday out of the list. Each
-      size's prices go in bf26_prices for the script under the form; the
-      first available size is the one checked on load.
-    {%- endcomment -%}
-    {%- assign bf26_any = false -%}
-    {%- if product.available and collection.handle == 'black-friday' -%}
-      {%- capture bf26_prices -%}
-        {%- for bf26_variant in product.variants -%}
-          {%- capture bf26_off -%}{%- render 'bf26-markdown', product: product, variant: bf26_variant -%}{%- endcapture -%}
-          {%- assign bf26_off = bf26_off | strip -%}
-          {%- if bf26_off != '' -%}
-            {%- assign bf26_any = true -%}
-            {%- assign bf26_keep = 100 | minus: bf26_off -%}
-            {%- assign bf26_sale = bf26_variant.price | times: bf26_keep | divided_by: 100 -%}
-            {%- assign bf26_compare = bf26_variant.price | money | remove: ' USD' -%}
-            {%- capture bf26_current -%}{%- render 'bf26-money', cents: bf26_sale -%}{%- endcapture -%}
-          {%- else -%}
-            {%- assign bf26_compare = '' -%}
-            {%- assign bf26_current = bf26_variant.price | money -%}
-          {%- endif -%}
-          {%- assign bf26_current = bf26_current | remove: ' USD' -%}
-          {%- if bf26_variant.id == product.first_available_variant.id -%}
-            {%- assign bf26_initial_compare = bf26_compare -%}
-            {%- assign bf26_initial_current = bf26_current -%}
-          {%- endif -%}
-          "{{- bf26_variant.id -}}":{"compare":{{ bf26_compare | json }},"current":{{ bf26_current | json }}}
-          {%- unless forloop.last -%},{%- endunless -%}
-        {%- endfor -%}
-      {%- endcapture -%}
-    {%- endif -%}
     <div class="product-pdp-heading-row__price">
       {% if product.available %}
-        {% if bf26_any %}
-          <span class="product-pdp-heading-row__compare" data-bf26-compare{% if bf26_initial_compare == '' %} hidden{% endif %}>{{ bf26_initial_compare }}</span>
-          <span class="product-pdp-heading-row__current" data-bf26-current>{{ bf26_initial_current }}</span>
-        {% else %}
-          {% if product.compare_at_price_max > product.price %}
-            <span class="product-pdp-heading-row__compare">{{ product.compare_at_price_max | money | remove: ' USD' }}</span>
-          {% endif %}
-          <span class="product-pdp-heading-row__current">{{ product.price | money | remove: ' USD' }}</span>
+        {% if product.compare_at_price_max > product.price %}
+          <span class="product-pdp-heading-row__compare">{{ product.compare_at_price_max | money | remove: ' USD' }}</span>
         {% endif %}
+        <span class="product-pdp-heading-row__current">{{ product.price | money | remove: ' USD' }}</span>
       {% else %}
         <span class="product-pdp-heading-row__soldout">SOLD OUT</span>
       {% endif %}
@@ -738,26 +696,6 @@ $(".fancybox")
 
 
 
-{%- if bf26_any -%}
-<script type="application/json" id="bf26-prices">{ {{ bf26_prices }} }</script>
-<script>
-  // Black Friday '26: show the selected size's price (see the price row).
-  (function () {
-    var data = JSON.parse(document.getElementById('bf26-prices').textContent);
-    var compare = document.querySelector('[data-bf26-compare]');
-    var current = document.querySelector('[data-bf26-current]');
-    if (!compare || !current) return;
-    document.addEventListener('change', function (e) {
-      if (e.target.name !== 'id' || !data[e.target.value]) return;
-      var price = data[e.target.value];
-      compare.innerHTML = price.compare;
-      compare.hidden = !price.compare;
-      current.innerHTML = price.current;
-    });
-  })();
-</script>
-{%- endif -%}
-
 <script type="text/javascript">  
   
 // Prevent form submission without user selecting a variant when size options exist
@@ -820,7 +758,8 @@ $(".fancybox")
     var infoCol = document.querySelector('.product-info-column');
     if (!track || !viewer || !inner || !infoCol) return;
 
-    var headerH = 76;
+    // Height of the sticky desktop nav (--desktop-nav-height), read in measure().
+    var headerH = 55;
     var viewerH = 0, innerH = 0, maxTranslate = 0;
     var trackTop = 0, viewerWidth = 0, viewerLeft = 0;
     var infoWidth = 0, infoLeft = 0, infoHeight = 0;
@@ -870,6 +809,8 @@ $(".fancybox")
       infoCol.style.overflowY = '';
       infoCol.style.marginTop = '';
 
+      var nav = document.querySelector('.desktop-nav');
+      if (nav) headerH = nav.getBoundingClientRect().height;
       viewerH = window.innerHeight - headerH;
       innerH = inner.scrollHeight;
 
